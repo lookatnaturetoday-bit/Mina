@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <title>Tappy Square</title>
+  <style>html,body{margin:0;height:100%;background:#111}</style>
+  <script src="https://cdn.jsdelivr.net/npm/kaboom@3000.1.17/dist/kaboom.js"></script>
+</head>
+<body>
+<script>
+kaboom({ width: 360, height: 640, background: [17,17,17] });
+
+const score = add([text("0"), pos(10,10), {v:0}]);
+
+const player = add([
+  rect(24,24), color(0,200,255), pos(80,320), area(), body()
+]);
+
+loop(1.2, () => {
+  const gapY = rand(140, 500);
+  const top = add([rect(30, gapY-90), pos(400, 0), color(255,200,0), area(), "pipe"]);
+  const bot = add([rect(30, 640-gapY-90), pos(400, gapY+90), color(255,200,0), area(), "pipe"]);
+  const speed = 160 + score.v*5;
+  top.onUpdate(() => top.move(-speed,0));
+  bot.onUpdate(() => bot.move(-speed,0));
+  top.onExitScreen(() => destroy(top));
+  bot.onExitScreen(() => destroy(bot));
+  score.v++;
+  score.text = score.v.toString();
+});
+
+onClick(() => player.jump(380));
+player.onUpdate(() => { if (player.pos.y > 660) go("over"); });
+player.onCollide("pipe", () => go("over"));
+
+scene("over", () => {
+  add([text("Game Over\nScore: "+score.v+"\nTap to retry", {size:24}), pos(60,260)]);
+  onClick(() => location.reload());
+});
+</script>
+</body>
+</html>
